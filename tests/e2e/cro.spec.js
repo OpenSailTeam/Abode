@@ -6,7 +6,7 @@ test('header has a "Visit Our Store" location button that opens the Google Busin
   const link = page.locator('.site-header-right .site-header__location-link');
   await expect(link).toBeVisible();
   await expect(link).toContainText('Visit Our Store');
-  await expect(link).toHaveAttribute('href', /^https:\/\/(share\.google|www\.google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/);
+  await expect(link).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\?cid=\d+$/); // Maps listing (Business Profile)
   await expect(link).toHaveAttribute('target', '_blank');
   // Login stays icon-only: the old visible text link is gone; the label is screen-reader only.
   await expect(page.locator('.site-header_account-link-text')).toHaveCount(0);
@@ -63,7 +63,7 @@ test(`visit card on ${path}: embedded map of the business, hours with open statu
 
   const listing = page.locator('.visit-card__button, .pxs-map-card-button').filter({ hasText: 'View on Google Maps' });
   await expect(listing).toBeVisible();
-  await expect(listing).toHaveAttribute('href', /google\.com\/maps\?cid=\d+|share\.google/);
+  await expect(listing).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
   await expect(listing).toHaveAttribute('target', '_blank');
 });
 }
