@@ -4165,6 +4165,44 @@ body .mdc-ripple-surface:hover:before {
   margin-right: 60px;
 }
 
+/* About Us map card: "Open map in a new tab" link */
+.pxs-map-card-link {
+  margin: 0.75rem 0 0;
+}
+.pxs-map-card-link a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Product page: "Sale price valid online and in-store" */
+.product-offer-note {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-size-body-small);
+  font-weight: {{ fonts_type_body_weight_bolder }};
+}
+
+/* Store location button (header + mobile nav) */
+.site-header-actions__location {
+  margin-right: 1rem;
+}
+.site-header-actions .site-header__location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: {{ fonts_type_body_weight_bolder }};
+  white-space: nowrap;
+}
+.site-header__location-icon {
+  display: flex;
+}
+.site-header__location-icon svg {
+  width: auto;
+  height: 1.25rem;
+}
+.site-header-actions .site-header__location-link:hover .site-header__location-label {
+  text-decoration: underline;
+}
+
 .site-footer-wrapper {
   z-index: 500;
   padding-top: {{ space_x_small | divided_by: 16.0 | append: 'rem' }};

@@ -202,7 +202,11 @@
   </div>
 
   <div class="site-header-right">
-    {% render 'site-header-actions' %}
+    {%
+      render 'site-header-actions',
+      location_link: section.settings.location_link,
+      location_label: section.settings.location_label
+    %}
 
     <div class="site-header-cart">
       <a class="site-header-cart--button" href="{{ routes.cart_url }}">
@@ -262,6 +266,8 @@
 {%
   render 'site-mobile-nav',
   blocks: section.blocks,
+  location_link: section.settings.location_link,
+  location_label: section.settings.location_label,
 %}
 
 {% schema %}
@@ -402,6 +408,22 @@
       "type": "url",
       "id": "small_promo_link",
       "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Store location button"
+    },
+    {
+      "type": "url",
+      "id": "location_link",
+      "label": "Location link",
+      "info": "Google Business Profile or Maps link. Leave empty to hide the button."
+    },
+    {
+      "type": "text",
+      "id": "location_label",
+      "label": "Location label",
+      "default": "Visit Our Store"
     },
     {
       "type": "select",

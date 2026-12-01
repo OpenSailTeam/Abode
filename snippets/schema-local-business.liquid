@@ -1,0 +1,75 @@
+{% comment %}
+  Store structured data: FurnitureStore (a LocalBusiness subtype), rendered sitewide.
+  Properties requested by the SEO plan: areaServed, email, logo, description,
+  sameAs and hasOfferCatalog.
+
+  - name matches the Google Business Profile ("Abode Crafted Wood Furnishings").
+  - description comes from Online Store → Preferences (shop meta description).
+  - hasOfferCatalog lists the collections in the main menu, so it follows menu edits.
+  - sameAs: profiles confirmed as Abode's on 2026-12-01, plus the Google Business
+    Profile (Maps CID). Update here if a profile changes.
+  - logo: the only logo file is 171×54; Google recommends at least 112×112.
+{% endcomment %}
+{%- capture offer_catalog_items -%}
+  {%- for link in linklists['main-menu'].links -%}
+    {%- if link.links.size > 0 -%}
+      {%- for item in link.links -%}
+        {%- if item.type == 'collection_link' or item.type == 'catalog_link' -%}
+          {"@type":"OfferCatalog","name":{{ item.title | json }},"url":{{ shop.url | append: item.url | json }}},
+        {%- endif -%}
+      {%- endfor -%}
+    {%- elsif link.type == 'collection_link' or link.type == 'catalog_link' -%}
+      {"@type":"OfferCatalog","name":{{ link.title | json }},"url":{{ shop.url | append: link.url | json }}},
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign offer_catalog_items = offer_catalog_items | strip | remove_last: ',' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FurnitureStore",
+  "@id": {{ shop.url | append: '/#store' | json }},
+  "name": "Abode Crafted Wood Furnishings",
+  "alternateName": "Abode Furnishings",
+  "url": {{ shop.url | append: '/' | json }},
+  "logo": "https://cdn.shopify.com/s/files/1/0628/8542/9503/files/Abode.png",
+  "image": "https://cdn.shopify.com/s/files/1/0628/8542/9503/files/Abode.png",
+  {%- if shop.description != blank %}
+  "description": {{ shop.description | strip_html | strip | json }},
+  {%- endif %}
+  "email": "abodefurniture@sasktel.net",
+  "telephone": "+1-306-934-1733",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "819 2nd Ave N",
+    "addressLocality": "Saskatoon",
+    "addressRegion": "SK",
+    "postalCode": "S7K 2E2",
+    "addressCountry": "CA"
+  },
+  "areaServed": {
+    "@type": "Country",
+    "name": "Canada"
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "opens": "10:00",
+    "closes": "18:00"
+  },
+  "sameAs": [
+    "https://www.google.com/maps?cid=12274213084672462722",
+    "https://www.facebook.com/AbodeWoodFurniture",
+    "https://www.instagram.com/abodesaskatoon/",
+    "https://x.com/AbodeSaskatoon",
+    "https://www.youtube.com/channel/UChddvjJWvPYu96M3qZpcTng"
+  ]
+  {%- if offer_catalog_items != blank -%},
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Solid wood furniture and decor",
+    "itemListElement": [{{ offer_catalog_items }}]
+  }
+  {%- endif %}
+}
+</script>

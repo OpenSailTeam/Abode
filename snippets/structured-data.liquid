@@ -388,6 +388,43 @@
 {% endif %}
 
 {% comment %}
+  Collection (category) pages: CollectionPage with an ItemList of its products.
+  Lists the products shown on the page (collection.products follows the section's
+  pagination); `limit: 48` is only a cap. Paginated/filtered variants are noindexed
+  by seo-robots, so the indexed page lists its first page of products.
+{% endcomment %}
+
+{% if template.name == 'collection' and collection.handle != blank %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": {{ shop.url | append: collection.url | json }},
+    "url": {{ shop.url | append: collection.url | json }},
+    "name": {{ collection.title | json }},
+    {%- if collection.description != blank %}
+    "description": {{ collection.description | strip_html | strip | truncate: 500 | json }},
+    {%- endif %}
+    "isPartOf": { "@type": "WebSite", "name": {{ shop.name | json }}, "url": {{ shop.url | json }} },
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": {{ collection.products_count }},
+      "itemListElement": [
+        {%- for product in collection.products limit: 48 -%}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.index }},
+          "url": {{ shop.url | append: product.url | json }},
+          "name": {{ product.title | json }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  }
+  </script>
+{% endif %}
+
+{% comment %}
   Store information
   https://developers.google.com/search/docs/data-types/sitename
 {% endcomment %}

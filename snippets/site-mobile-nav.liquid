@@ -1,7 +1,11 @@
 <div class="site-mobile-nav" id="site-mobile-nav" data-mobile-nav tabindex="0">
   <div class="mobile-nav-panel" data-mobile-nav-panel>
 
-    {% render 'site-header-actions' %}
+    {%
+      render 'site-header-actions',
+      location_link: location_link,
+      location_label: location_label
+    %}
 
     <a
       class="mobile-nav-close"

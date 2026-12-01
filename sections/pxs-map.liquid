@@ -107,6 +107,23 @@
         {% if section.settings.content != blank %}
           <div class="pxs-map-card-content rte">{{ section.settings.content }}</div>
         {% endif %}
+
+        {% comment %} "Open map" link: the custom link if set, else a Google Maps search for the address. {% endcomment %}
+        {% if section.settings.show_map_link and section.settings.address != blank %}
+          {% liquid
+            assign map_link_url = section.settings.map_link
+            if map_link_url == blank
+              assign encoded_address = section.settings.address | url_encode
+              assign map_link_url = 'https://www.google.com/maps/search/?api=1&query=' | append: encoded_address
+            endif
+          %}
+          <p class="pxs-map-card-link">
+            <a href="{{ map_link_url }}" target="_blank" rel="noopener">
+              {{- section.settings.map_link_text | default: 'Open map in a new tab' | escape -}}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </p>
+        {% endif %}
       </div>
     </div>
   {% endif %}
@@ -281,6 +298,24 @@
       "id": "address",
       "label": "Map address",
       "default": "1221 Broad St, Victoria, BC"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_map_link",
+      "label": "Show link to open the map in a new tab",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "map_link_text",
+      "label": "Map link text",
+      "default": "Open map in a new tab"
+    },
+    {
+      "type": "url",
+      "id": "map_link",
+      "label": "Map link",
+      "info": "Optional. Defaults to a Google Maps search for the address."
     },
     {
       "type": "text",

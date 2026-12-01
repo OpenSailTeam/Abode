@@ -218,6 +218,11 @@
                     include_hidden_price: true
                   %}
 
+                  {% comment %} CRO: website offers are honoured in-store too. Shown on sale items only. {% endcomment %}
+                  {% if on_sale %}
+                    <p class="product-offer-note">Sale price valid online and in-store.</p>
+                  {% endif %}
+
                   <form data-payment-terms-target style="display: none;"></form>
                 </div>
               {% endunless %}
