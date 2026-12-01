@@ -235,7 +235,7 @@
           "homepage_announcement": false,
           "announcement_text": "Online offers are valid in-store too.",
           "announcement_text_mobile": "Online offers are valid in-store too.",
-          "announcement_link": "/pages/about-us#visit-us",
+          "announcement_link": "https://www.google.com/maps?cid=12274213084672462722",
           "announcement_link_text": "Visit our showroom",
           "announcement_color": "#ffffff",
           "announcement_background": "#8cb639"
