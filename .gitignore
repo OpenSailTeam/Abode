@@ -5,3 +5,13 @@
 
 # Store catalog backups and migration run journals
 /output/product-ordering/
+/output/handstone-import/
+/output/supplier-import/
+
+# Local credentials (Shopify Web Bot Auth signatures, store passwords) — never commit
+.env
+.env.*
+
+# Playwright output (may include page content; traces are off when signed)
+/playwright-report/
+/test-results/

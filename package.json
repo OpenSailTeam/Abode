@@ -9,12 +9,18 @@
     "theme:check": "shopify theme check",
     "theme:dev": "shopify theme dev",
     "theme:pull": "shopify theme pull",
-    "theme:push": "shopify theme push"
+    "theme:push": "shopify theme push",
+    "seo:check": "bash scripts/seo-check.sh",
+    "test:e2e:dev": "PREVIEW_THEME_ID=168278065407 playwright test",
+    "test:e2e:live": "playwright test",
+    "test:e2e:local": "PLAYWRIGHT_BASE_URL=http://127.0.0.1:9292 playwright test",
+    "test:e2e:report": "playwright show-report"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@shopify/cli": "^4.0.0",
     "@shopify/prettier-plugin-liquid": "^1.10.2",
     "@shopify/theme-check-common": "^3.26.0",

@@ -2,11 +2,10 @@
   {% if shop.customer_accounts_enabled %}
     {% unless customer %}
       <li class="site-header-actions__account-link">
-        <span class="site-header__account-icon">
+        {% comment %} Icon-only login link: the "Login" text is hidden to free space in the utility nav. {% endcomment %}
+        <a href="{{ routes.account_login_url }}" class="site-header__account-icon" aria-label="{{ 'header.account.login' | t | escape }}">
           {% render 'icon-library', id: 'icon-account' %}
-        </span>
-        <a href="{{ routes.account_login_url }}" class="site-header_account-link-text">
-          {{ 'header.account.login' | t }}
+          <span class="visually-hidden">{{ 'header.account.login' | t }}</span>
         </a>
       </li>
     {% else %}

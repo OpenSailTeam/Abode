@@ -104,12 +104,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     {% render 'favicon' %}
 
-    {% if template contains 'collection' and current_tags %}
-      <meta name="robots" content="noindex" />
-      <link rel="canonical" href="{{ shop.url }}{{ collection.url }}" />
-    {% else %}
-      <link rel="canonical" href="{{ canonical_url }}" />
-    {% endif %}
+    {%- comment -%} Liquid can't read the query string; Shopify exposes the request URL as "pageurl" in content_for_header. Unsupported by Shopify, so it can break silently: see AGENTS.md "Recurring checks". {%- endcomment -%}
+    {%- assign seo_page_url = '' -%}
+    {%- if content_for_header contains '"pageurl":"' -%}
+      {%- assign seo_page_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first -%}
+    {%- endif -%}
+    {% render 'seo-robots', page_url: seo_page_url %}
 
     <meta name="viewport" content="width=device-width">
 
