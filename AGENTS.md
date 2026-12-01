@@ -48,6 +48,14 @@ Known pre-existing JS errors are listed in `tests/e2e/fixtures.js` — fix them 
 the entry rather than adding to the list casually. Only `instock`/`clearance`-tagged
 products are purchasable; the cart test cleans up after itself and never goes to checkout.
 
+## URL redirects
+
+Shopify admin URL redirects only fire for paths that 404, and can't match paths containing
+`//`. Check a redirects CSV with `node scripts/check-redirects.js <file.csv> --pre` before
+importing (each "from" should 404, each "to" should load) and `--post` after (each "from"
+should 301 to its "to"). Old doubled `/collections//collections/…` URLs are recovered on the
+404 page by `snippets/doubled-path-redirect.liquid` instead.
+
 ## Recurring checks
 
 ### SEO noindex relies on an unsupported Shopify detail — check for a silent break
