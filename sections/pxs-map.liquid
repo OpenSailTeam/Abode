@@ -25,6 +25,26 @@
 
 {% assign layout = section.settings.layout | split: '-' %}
 
+{% comment %}
+  Keyless Google map: without an API key the theme's interactive map never loads,
+  so by default we embed Google's free map iframe for the business (no key, no quota).
+  map_place_query (business name + address) pins the listing, not just the address.
+{% endcomment %}
+{%- liquid
+  assign map_query = section.settings.map_place_query | default: section.settings.address
+  assign map_query_encoded = map_query | url_encode
+  assign use_embed = false
+  if section.settings.map_embed and section.settings.api_key == blank and map_query != blank
+    assign use_embed = true
+  endif
+  assign embed_zoom = section.settings.zoom | plus: 11
+  assign directions_url = 'https://www.google.com/maps/dir/?api=1&destination=' | append: map_query_encoded
+  assign listing_url = section.settings.listing_link
+  if listing_url == blank
+    assign listing_url = 'https://www.google.com/maps/search/?api=1&query=' | append: map_query_encoded
+  endif
+-%}
+
 {% assign crop = 'center' %}
 {% if section.settings.image_position contains 'top' %}
   {% assign crop = 'top' %}
@@ -46,7 +66,7 @@
       pxs-map-wrapper
       pxs-map-wrapper-height-{{ section.settings.section_height }}
     "
-    {% if section.settings.image %}
+    {% if section.settings.image and use_embed == false %}
       {% capture background_style %}
         background-position: {{ section.settings.image_position }};
       {% endcapture %}
@@ -63,7 +83,7 @@
     {% endif %}
     data-map
   >
-    {% if section.settings.image %}
+    {% if section.settings.image and use_embed == false %}
       {%
         render 'rimg',
         img: section.settings.image,
@@ -75,9 +95,20 @@
       %}
     {% endif %}
 
-    <div class="pxs-map-container" data-map-container></div>
+    <div class="pxs-map-container" data-map-container>
+      {%- if use_embed -%}
+        <iframe
+          class="pxs-map-embed"
+          src="https://maps.google.com/maps?q={{ map_query_encoded }}&z={{ embed_zoom }}&output=embed"
+          title="Map: {{ map_query | escape }}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      {%- endif -%}
+    </div>
 
-    {% if section.settings.opacity != 0 and section.settings.overlay_color != 'rgba(0,0,0,0)' %}
+    {% if use_embed == false and section.settings.opacity != 0 and section.settings.overlay_color != 'rgba(0,0,0,0)' %}
       {% assign opacity = section.settings.opacity | times: 0.01 %}
       {% assign overlay = section.settings.overlay_color | color_modify: 'alpha', opacity %}
 
@@ -108,21 +139,17 @@
           <div class="pxs-map-card-content rte">{{ section.settings.content }}</div>
         {% endif %}
 
-        {% comment %} "Open map" link: the custom link if set, else a Google Maps search for the address. {% endcomment %}
-        {% if section.settings.show_map_link and section.settings.address != blank %}
-          {% liquid
-            assign map_link_url = section.settings.map_link
-            if map_link_url == blank
-              assign encoded_address = section.settings.address | url_encode
-              assign map_link_url = 'https://www.google.com/maps/search/?api=1&query=' | append: encoded_address
-            endif
-          %}
-          <p class="pxs-map-card-link">
-            <a href="{{ map_link_url }}" target="_blank" rel="noopener">
-              {{- section.settings.map_link_text | default: 'Open map in a new tab' | escape -}}
+        {% if section.settings.show_map_buttons and map_query != blank %}
+          <div class="pxs-map-card-actions">
+            <a class="button-primary pxs-map-card-button" href="{{ directions_url }}" target="_blank" rel="noopener">
+              {{- section.settings.directions_text | default: 'Get directions' | escape -}}
               <span class="visually-hidden"> (opens in a new tab)</span>
             </a>
-          </p>
+            <a class="button-secondary pxs-map-card-button" href="{{ listing_url }}" target="_blank" rel="noopener">
+              {{- section.settings.listing_text | default: 'View on Google Maps' | escape -}}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </div>
         {% endif %}
       </div>
     </div>
@@ -301,21 +328,39 @@
     },
     {
       "type": "checkbox",
-      "id": "show_map_link",
-      "label": "Show link to open the map in a new tab",
+      "id": "map_embed",
+      "label": "Show embedded Google map when no API key is set",
       "default": true
     },
     {
       "type": "text",
-      "id": "map_link_text",
-      "label": "Map link text",
-      "default": "Open map in a new tab"
+      "id": "map_place_query",
+      "label": "Map place",
+      "info": "Business name and address, so the pin shows the business listing. Defaults to the map address."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_map_buttons",
+      "label": "Show map buttons",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "directions_text",
+      "label": "Directions button text",
+      "default": "Get directions"
+    },
+    {
+      "type": "text",
+      "id": "listing_text",
+      "label": "Listing button text",
+      "default": "View on Google Maps"
     },
     {
       "type": "url",
-      "id": "map_link",
-      "label": "Map link",
-      "info": "Optional. Defaults to a Google Maps search for the address."
+      "id": "listing_link",
+      "label": "Listing button link",
+      "info": "Google Business Profile or Maps listing. Defaults to a Maps search for the place."
     },
     {
       "type": "text",

@@ -35,10 +35,19 @@ test('sale product shows "valid online and in-store" under the price; full-price
   expect(checkedSale, 'found a sale product in In Stock').toBe(true);
 });
 
-test('About Us map section links to the map in a new tab', async ({ page }) => {
+test('About Us map: embedded Google map of the business + directions and listing buttons in new tabs', async ({ page }) => {
   await visit(page, '/pages/about-us');
-  const link = page.locator('.pxs-map-card-link a');
-  await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('target', '_blank');
-  await expect(link).toHaveAttribute('href', /google\.com\/maps|share\.google|goo\.gl/);
+  const map = page.locator('.pxs-map-embed');
+  await expect(map).toBeAttached();
+  await expect(map).toHaveAttribute('src', /maps\.google\.com\/maps\?q=Abode\+Crafted\+Wood\+Furnishings.*output=embed/);
+
+  const directions = page.locator('.pxs-map-card-button', { hasText: 'Get directions' });
+  await expect(directions).toBeVisible();
+  await expect(directions).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=Abode/);
+  await expect(directions).toHaveAttribute('target', '_blank');
+
+  const listing = page.locator('.pxs-map-card-button', { hasText: 'View on Google Maps' });
+  await expect(listing).toBeVisible();
+  await expect(listing).toHaveAttribute('href', /google\.com\/maps\?cid=\d+|share\.google/);
+  await expect(listing).toHaveAttribute('target', '_blank');
 });
