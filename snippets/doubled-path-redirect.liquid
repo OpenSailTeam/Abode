@@ -1,0 +1,29 @@
+{% comment %}
+  Recovers old doubled collection URLs, e.g.
+    /collections//collections/all?filter.p.t.category=fr-4&view=view-36
+  → /collections/all?filter.p.t.category=fr-4&view=view-36
+
+  Old theme code put "/collections/" in front of collection.url, producing these
+  links. The theme no longer generates them, but old links and search results
+  still point at them. Shopify URL redirects can't match paths containing "//",
+  so they 404; this runs only on the 404 template and sends visitors to the
+  corrected URL, keeping the query string (filters, view, search).
+
+  Liquid's request.path arrives with "//" already collapsed, so only the browser
+  sees the original URL; hence a script rather than Liquid.
+
+  Note: this is a client-side redirect on a 404 response. It fixes the visitor
+  experience; search engines generally don't process 404 pages, so for them these
+  URLs simply drop out of the index.
+{% endcomment %}
+{%- if template.name == '404' -%}
+  <script>
+    (function () {
+      var path = window.location.pathname;
+      var fixed = path.replace(/^\/collections\/+collections\//, '/collections/');
+      if (fixed !== path) {
+        window.location.replace(fixed + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
+{%- endif -%}
