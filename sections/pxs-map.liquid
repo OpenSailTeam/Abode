@@ -59,6 +59,7 @@
     pxs-map-section-layout-y-{{ layout[0] }}-{{ layout[1] }}
     pxs-map-section-layout-x-{{ layout[0] }}-{{ layout[2] }}
     pxs-map-section-layout-mobile-{{ section.settings.layout_mobile }}
+    {% if section.settings.visit_card %}pxs-map--visit{% endif %}
   "
 >
   <div
@@ -120,7 +121,13 @@
     {% endif %}
   </div>
 
-  {% if
+  {% if section.settings.visit_card %}
+    <div class="pxs-map-card-wrapper">
+      <div class="pxs-map-card pxs-map-card--visit">
+        {% render 'map-visit-card', section: section, directions_url: directions_url, listing_url: listing_url %}
+      </div>
+    </div>
+  {% elsif
     section.settings.title != blank or
     section.settings.content != blank
   %}
@@ -325,6 +332,73 @@
       "id": "address",
       "label": "Map address",
       "default": "1221 Broad St, Victoria, BC"
+    },
+    {
+      "type": "header",
+      "content": "Visit card"
+    },
+    {
+      "type": "checkbox",
+      "id": "visit_card",
+      "label": "Use visit card layout",
+      "info": "Showroom card with address, hours (with open/closed status), phone and map buttons. Uses the heading above.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "visit_eyebrow",
+      "label": "Label above heading",
+      "default": "Saskatoon showroom"
+    },
+    {
+      "type": "textarea",
+      "id": "visit_intro",
+      "label": "Intro"
+    },
+    {
+      "type": "textarea",
+      "id": "address_lines",
+      "label": "Address (one line per row)"
+    },
+    {
+      "type": "textarea",
+      "id": "hours_lines",
+      "label": "Hours",
+      "info": "One row per line, as Day | Hours. Example: Mon – Sat | 10 AM – 6 PM"
+    },
+    {
+      "type": "text",
+      "id": "hours_open",
+      "label": "Opens (24h, for open/closed status)",
+      "default": "10:00"
+    },
+    {
+      "type": "text",
+      "id": "hours_close",
+      "label": "Closes (24h)",
+      "default": "18:00"
+    },
+    {
+      "type": "text",
+      "id": "closed_days",
+      "label": "Closed days",
+      "info": "Comma-separated, e.g. Sunday. Keep in sync with the hours above.",
+      "default": "Sunday"
+    },
+    {
+      "type": "text",
+      "id": "timezone",
+      "label": "Store timezone",
+      "default": "America/Regina"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone"
+    },
+    {
+      "type": "header",
+      "content": "Map"
     },
     {
       "type": "checkbox",

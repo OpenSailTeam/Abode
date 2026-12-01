@@ -35,18 +35,25 @@ test('sale product shows "valid online and in-store" under the price; full-price
   expect(checkedSale, 'found a sale product in In Stock').toBe(true);
 });
 
-test('About Us map: embedded Google map of the business + directions and listing buttons in new tabs', async ({ page }) => {
+test('About Us visit card: embedded map of the business, hours with open status, phone, directions and listing buttons', async ({ page }) => {
   await visit(page, '/pages/about-us');
   const map = page.locator('.pxs-map-embed');
   await expect(map).toBeAttached();
   await expect(map).toHaveAttribute('src', /maps\.google\.com\/maps\?q=Abode\+Crafted\+Wood\+Furnishings.*output=embed/);
 
-  const directions = page.locator('.pxs-map-card-button', { hasText: 'Get directions' });
+  // Visit card: address, hours with a live open/closed badge, tappable phone.
+  const card = page.locator('.visit-card');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.visit-card__row')).toHaveCount(3);
+  await expect(card.locator('[data-visit-status]')).toHaveText(/^(Open now · Closes|Closed · Opens) /);
+  await expect(card.locator('.visit-card__phone')).toHaveAttribute('href', /^tel:\+1\d{10}$/);
+
+  const directions = page.locator('.visit-card__button, .pxs-map-card-button').filter({ hasText: 'Get directions' });
   await expect(directions).toBeVisible();
   await expect(directions).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=Abode/);
   await expect(directions).toHaveAttribute('target', '_blank');
 
-  const listing = page.locator('.pxs-map-card-button', { hasText: 'View on Google Maps' });
+  const listing = page.locator('.visit-card__button, .pxs-map-card-button').filter({ hasText: 'View on Google Maps' });
   await expect(listing).toBeVisible();
   await expect(listing).toHaveAttribute('href', /google\.com\/maps\?cid=\d+|share\.google/);
   await expect(listing).toHaveAttribute('target', '_blank');
