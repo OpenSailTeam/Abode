@@ -34,3 +34,12 @@ test('mobile search returns results', async ({ page }) => {
   await Promise.all([page.waitForURL(/\/search\?.*q=chair/), input.press('Enter')]);
   await expect(page.locator('.productitem').first()).toBeVisible();
 });
+
+test('mobile header has a "Visit Our Store" pin next to the cart', async ({ page }) => {
+  await visit(page, '/');
+  const pin = page.locator('.site-header-location-mobile');
+  await expect(pin).toBeVisible();
+  await expect(pin).toHaveAttribute('aria-label', /Visit Our Store/);
+  await expect(pin).toHaveAttribute('target', '_blank');
+  await expect(pin).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
+});

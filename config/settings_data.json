@@ -31,18 +31,18 @@
     "color_overlay": "#000000",
     "overlay_opacity": 50,
     "type_size_base": 17,
-    "type_heading": "antique_olive_n7",
+    "type_heading": "poppins_n6",
     "type_heading_size": "1",
     "type_heading_capitalize": false,
     "type_heading_spacing": 0,
     "type_body": "poppins_n4",
-    "type_menu": "antique_olive_n9",
+    "type_menu": "poppins_n4",
     "type_menu_capitalize": false,
     "type_menu_spacing": 2,
-    "type_button": "antique_olive_n7",
+    "type_button": "poppins_n6",
     "type_button_capitalize": false,
     "type_button_spacing": 0,
-    "type_section": "antique_olive_i4",
+    "type_section": "poppins_n6",
     "type_section_capitalize": false,
     "type_section_spacing": 0,
     "layout_max_width": 1400,
@@ -132,6 +132,8 @@
           "small_promo_text": "<p><a href=\"tel:(306) 934-1733\" title=\"tel:(306) 934-1733\">(306) 934-1733</a></p>",
           "small_promo_text_mobile": "<p>&nbsp; Questions?</p>",
           "small_promo_link": "shopify://pages/contact",
+          "location_link": "https://www.google.com/maps?cid=12274213084672462722",
+          "location_label": "Visit Our Store",
           "small_promo_icon": "none",
           "cart_icon": "icon-cart"
         }
@@ -229,11 +231,12 @@
       "static-announcement": {
         "type": "static-announcement",
         "settings": {
-          "show_announcement": false,
+          "show_announcement": true,
           "homepage_announcement": false,
-          "announcement_text": "Your text here",
-          "announcement_text_mobile": "",
-          "announcement_link": "",
+          "announcement_text": "Online offers are valid in-store too.",
+          "announcement_text_mobile": "Online offers are valid in-store too.",
+          "announcement_link": "https://www.google.com/maps?cid=12274213084672462722",
+          "announcement_link_text": "Visit our showroom",
           "announcement_color": "#ffffff",
           "announcement_background": "#8cb639"
         }

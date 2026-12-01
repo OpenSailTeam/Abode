@@ -218,6 +218,14 @@
                     include_hidden_price: true
                   %}
 
+                  {% comment %} CRO: website offers are honoured in-store too. Shown on sale items only. {% endcomment %}
+                  {% if on_sale %}
+                    <p class="product-offer-note">
+                      Sale price valid online and in-store.
+                      <a href="https://www.google.com/maps?cid=12274213084672462722" target="_blank" rel="noopener">Visit our showroom<span class="visually-hidden"> (opens in a new tab)</span></a>
+                    </p>
+                  {% endif %}
+
                   <form data-payment-terms-target style="display: none;"></form>
                 </div>
               {% endunless %}

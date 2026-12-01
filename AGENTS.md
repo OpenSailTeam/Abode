@@ -36,6 +36,10 @@ theme, and write new tests when a change touches behaviour the suite doesn't cov
   here is pre-existing, not caused by the change
 - `npm run test:e2e:local` — `shopify theme dev` on 127.0.0.1:9292
 
+While iterating, run only the spec(s) covering what changed (e.g.
+`npm run test:e2e:local -- tests/e2e/cro.spec.js`; plain `npx playwright test` defaults
+to the live site); the full suite is the promotion gate.
+
 Playwright tests live in `tests/e2e/` (one worker; the live store rate-limits). They cover
 navigation (desktop + mobile menu), collection browsing and pagination, search, sort,
 filters, product pages (order-only vs purchasable), add to cart → cart → remove, and the
@@ -44,6 +48,14 @@ with Web Bot Auth when configured (traces are off then), and fails on uncaught J
 Known pre-existing JS errors are listed in `tests/e2e/fixtures.js` — fix them and remove
 the entry rather than adding to the list casually. Only `instock`/`clearance`-tagged
 products are purchasable; the cart test cleans up after itself and never goes to checkout.
+
+## URL redirects
+
+Shopify admin URL redirects only fire for paths that 404, and can't match paths containing
+`//`. Check a redirects CSV with `node scripts/check-redirects.js <file.csv> --pre` before
+importing (each "from" should 404, each "to" should load) and `--post` after (each "from"
+should 301 to its "to"). Old doubled `/collections//collections/…` URLs are recovered on the
+404 page by `snippets/doubled-path-redirect.liquid` instead.
 
 ## Recurring checks
 
