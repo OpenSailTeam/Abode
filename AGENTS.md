@@ -23,6 +23,28 @@ AirMagDelete repo:
   `scripts/seo-check.sh` does all of this and refuses malformed or expired values.
 - Empty values mean unsigned requests (expect occasional 429s against the live site).
 
+## Branches and testing before promotion
+
+Feature branches → PR into `dev` (published to the dev theme, ID `168278065407`, preview at
+https://abodefurnishings.ca/?preview_theme_id=168278065407) → PR `dev` → `main`.
+
+**Before every `dev` → `main` promotion, run the storefront regression suite against the dev
+theme, and write new tests when a change touches behaviour the suite doesn't cover.**
+
+- `npm run test:e2e:dev` — dev theme preview on the live store (the gate for promotion)
+- `npm run test:e2e:live` — published theme, as a baseline: a failure that also happens
+  here is pre-existing, not caused by the change
+- `npm run test:e2e:local` — `shopify theme dev` on 127.0.0.1:9292
+
+Playwright tests live in `tests/e2e/` (one worker; the live store rate-limits). They cover
+navigation (desktop + mobile menu), collection browsing and pagination, search, sort,
+filters, product pages (order-only vs purchasable), add to cart → cart → remove, and the
+SEO tags. The fixture asserts each page rendered with the preview theme, signs requests
+with Web Bot Auth when configured (traces are off then), and fails on uncaught JS errors.
+Known pre-existing JS errors are listed in `tests/e2e/fixtures.js` — fix them and remove
+the entry rather than adding to the list casually. Only `instock`/`clearance`-tagged
+products are purchasable; the cart test cleans up after itself and never goes to checkout.
+
 ## Recurring checks
 
 ### SEO noindex relies on an unsupported Shopify detail — check for a silent break
