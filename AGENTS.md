@@ -37,7 +37,8 @@ theme, and write new tests when a change touches behaviour the suite doesn't cov
 - `npm run test:e2e:local` — `shopify theme dev` on 127.0.0.1:9292
 
 While iterating, run only the spec(s) covering what changed (e.g.
-`npx playwright test tests/e2e/cro.spec.js`); the full suite is the promotion gate.
+`npm run test:e2e:local -- tests/e2e/cro.spec.js`; plain `npx playwright test` defaults
+to the live site); the full suite is the promotion gate.
 
 Playwright tests live in `tests/e2e/` (one worker; the live store rate-limits). They cover
 navigation (desktop + mobile menu), collection browsing and pagination, search, sort,
