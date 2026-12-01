@@ -42,8 +42,9 @@ test('sale product shows "valid online and in-store" under the price; full-price
   expect(checkedSale, 'found a sale product in In Stock').toBe(true);
 });
 
-test('About Us visit card: embedded map of the business, hours with open status, phone, directions and listing buttons', async ({ page }) => {
-  await visit(page, '/pages/about-us');
+for (const path of ['/pages/about-us', '/pages/contact', '/products/kenova-solid-top-dining-table']) {
+test(`visit card on ${path}: embedded map of the business, hours with open status, phone, directions and listing buttons`, async ({ page }) => {
+  await visit(page, path);
   const map = page.locator('.pxs-map-embed');
   await expect(map).toBeAttached();
   await expect(map).toHaveAttribute('src', /maps\.google\.com\/maps\?q=Abode\+Crafted\+Wood\+Furnishings.*output=embed/);
@@ -65,3 +66,4 @@ test('About Us visit card: embedded map of the business, hours with open status,
   await expect(listing).toHaveAttribute('href', /google\.com\/maps\?cid=\d+|share\.google/);
   await expect(listing).toHaveAttribute('target', '_blank');
 });
+}
