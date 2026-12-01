@@ -306,21 +306,50 @@
     {%- endif -%}
   {%- endcapture -%}
 
-  {%- assign now = 'now' | date: '%Y-%m-%d' | split: '-' -%}
-  {% capture year_from_now %}{{ now[0] | plus: 1 }}-{{ now[1] }}-{{ now[2] | at_most: 28 }}{% endcapture %}
+  {%- comment -%}
+    One year from today, zero-padded (YYYY-MM-DD). The old version split the
+    date and ran the day through `at_most`, which turned "03" into 3 and
+    produced invalid dates like 2027-11-3.
+  {%- endcomment -%}
+  {%- assign price_valid_until = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' -%}
+
+  {%- comment -%}
+    Material / colour: prefer the product metafields custom.material and
+    custom.finish_colour (also used by the storefront filters). Until those are
+    filled in, fall back to the selected variant's option values.
+  {%- endcomment -%}
+  {%- assign schema_material = product.metafields.custom.material.value | join: ', ' -%}
+  {%- assign schema_color = product.metafields.custom.finish_colour.value | join: ', ' -%}
+  {%- comment -%} Country of origin: Canada unless the product sets custom.country_of_origin (ISO code, e.g. "US"). {%- endcomment -%}
+  {%- assign schema_country = product.metafields.custom.country_of_origin.value | default: 'CA' -%}
+
+  {%- for option in product.options_with_values -%}
+    {%- assign option_name = option.name | downcase -%}
+    {%- if schema_material == blank -%}
+      {%- if option_name contains 'material' or option_name contains 'wood' -%}
+        {%- assign schema_material = option.selected_value -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if schema_color == blank -%}
+      {%- if option_name contains 'colour' or option_name contains 'color' or option_name contains 'finish' or option_name contains 'stain' -%}
+        {%- assign schema_color = option.selected_value -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
 
   <script type="application/ld+json">
   {
-    "@context": "http://schema.org/",
+    "@context": "https://schema.org/",
     "@type": "Product",
     "name": {{ product_name | strip_newlines | json }},
+    "url": {{ shop.url | append: product.url | json }},
     "image": {{ product_image | img_url: '1024x1024' | prepend: 'https:' | json }},
     {% if product.description != blank %}
-      "description": {{ product.description | json }},
+      "description": {{ product.description | replace: '<', ' <' | strip_html | replace: '&nbsp;', ' ' | split: ' ' | join: ' ' | json }},
     {% endif %}
-    {% if product.vendor %}
+    {% if product.vendor != blank %}
       "brand": {
-        "@type": "Thing",
+        "@type": "Brand",
         "name": {{ product.vendor | json }}
       },
     {% endif %}
@@ -330,17 +359,29 @@
     {% if selected_variant.barcode != blank %}
       "mpn": {{ selected_variant.barcode | json }},
     {% endif %}
+    {% if schema_material != blank %}
+      "material": {{ schema_material | json }},
+    {% endif %}
+    {% if schema_color != blank %}
+      "color": {{ schema_color | json }},
+    {% endif %}
+    "countryOfOrigin": {
+      "@type": "Country",
+      "name": {{ schema_country | json }}
+    },
     "offers": {
       "@type": "Offer",
       "priceCurrency": {{ cart.currency.iso_code | json }},
       "price": {{ selected_variant.price | divided_by: 100.0 | json }},
-      "availability": "http://schema.org/{% if selected_variant.available %}InStock{% else %}OutOfStock{% endif %}",
-      "url": "{{ shop.url }}{{ selected_variant.url }}",
+      "priceValidUntil": {{ price_valid_until | json }},
+      "itemCondition": "https://schema.org/NewCondition",
+      "availability": "https://schema.org/{% if selected_variant.available %}InStock{% else %}OutOfStock{% endif %}",
+      "availableDeliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModePickUp",
+      "url": {{ shop.url | append: selected_variant.url | json }},
       "seller": {
         "@type": "Organization",
         "name": {{ shop.name | json }}
-      },
-      "priceValidUntil": {{ year_from_now | json }}
+      }
     }
   }
   </script>

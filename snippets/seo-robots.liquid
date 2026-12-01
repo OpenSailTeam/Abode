@@ -1,0 +1,98 @@
+{% comment %}
+  Robots meta + canonical for parameterised URLs.
+
+  Outputs `noindex, follow` for duplicate-content variants of a page so they
+  don't cannibalise the clean URL. Crawlers must still be able to fetch these
+  pages to see the tag, so they must NOT be disallowed in robots.txt
+  (see templates/robots.txt.liquid).
+
+  Triggers:
+    - tag-filtered collections (/collections/x/tag)
+    - storefront filters (?filter.*)
+    - sort order (?sort_by=)
+    - pagination (?page=)
+    - alternate collection views (?view=view-24/36/48)
+    - tracking params (_pos, _fid, _ss, _sid, pr_rec_*, pr_prod_strat, pr_ref_pid, pr_seq)
+
+  Accepts:
+    page_url {String} - request URL taken from the "pageurl" field of
+      content_for_header in layout/theme.liquid (Liquid has no access to the
+      query string otherwise). If it's ever empty, the object-based checks
+      below still cover filters, sort, pagination and views; only the
+      tracking-param check degrades (the canonical tag still applies).
+{% endcomment %}
+
+{%- liquid
+  assign seo_noindex = false
+
+  # Normalise the query string to "&a=1&b=2" so every param can be matched as "&name=".
+  # pageurl is JSON-escaped, so "&" arrives as "\u0026"; replacing "u0026" leaves a
+  # harmless backslash before each "&" (no backslash literal, which engines escape differently).
+  assign seo_query = ''
+  if page_url contains '?'
+    assign seo_query = page_url | split: '?' | last | replace: 'u0026', '&' | replace: '&amp;', '&' | prepend: '&'
+  endif
+
+  # Tag-filtered collection pages
+  if template contains 'collection' and current_tags
+    assign seo_noindex = true
+  endif
+
+  # Pagination
+  if current_page > 1
+    assign seo_noindex = true
+  endif
+  if seo_query contains '&page='
+    assign seo_noindex = true
+  endif
+
+  # Alternate collection views (?view=view-24 etc.)
+  if template.suffix contains 'view-'
+    assign seo_noindex = true
+  endif
+  if seo_query contains '&view='
+    assign seo_noindex = true
+  endif
+
+  # Sort order
+  if seo_query contains '&sort_by='
+    assign seo_noindex = true
+  endif
+  if template.name == 'collection' and collection.sort_by != blank
+    assign seo_noindex = true
+  endif
+
+  # Storefront filters (Search & Discovery)
+  if seo_query contains '&filter.'
+    assign seo_noindex = true
+  endif
+  assign seo_filters = collection.filters
+  if template.name == 'search'
+    assign seo_filters = search.filters
+  endif
+  for filter in seo_filters
+    if filter.active_values.size > 0 or filter.min_value.value != null or filter.max_value.value != null
+      assign seo_noindex = true
+      break
+    endif
+  endfor
+
+  # Tracking parameters
+  assign seo_tracking_params = '&_pos=,&_fid=,&_ss=,&_sid=,&pr_rec_,&pr_prod_strat=,&pr_ref_pid=,&pr_seq=' | split: ','
+  for param in seo_tracking_params
+    if seo_query contains param
+      assign seo_noindex = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if seo_noindex -%}
+  <meta name="robots" content="noindex, follow">
+{%- endif -%}
+
+{%- if template contains 'collection' and current_tags -%}
+  <link rel="canonical" href="{{ shop.url }}{{ collection.url }}">
+{%- else -%}
+  <link rel="canonical" href="{{ canonical_url }}">
+{%- endif -%}

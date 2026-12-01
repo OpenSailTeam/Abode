@@ -1,0 +1,36 @@
+{% comment %}
+  Shopify's default robots.txt, minus the rules that block filtered, sorted and
+  tag-combination collection URLs (sort_by, filter...&filter, +, %2B).
+
+  Those pages now carry <meta name="robots" content="noindex, follow">
+  (snippets/seo-robots.liquid). A crawler has to be able to fetch a page to see
+  its noindex tag, so these URLs must not be disallowed here, or Google keeps
+  them indexed from external links without ever seeing the tag.
+
+  All other default rules (cart, checkout, account, search, preview params, ...)
+  are kept and stay up to date with Shopify's defaults.
+{% endcomment %}
+{%- assign unblocked_patterns = 'sort_by|filter|+|%2B|%2b' | split: '|' -%}
+{% for group in robots.default_groups %}
+  {{- group.user_agent }}
+
+  {%- for rule in group.rules -%}
+    {%- assign skip_rule = false -%}
+    {%- if rule.directive == 'Disallow' and rule.value contains '/collections/' -%}
+      {%- for pattern in unblocked_patterns -%}
+        {%- if rule.value contains pattern -%}
+          {%- assign skip_rule = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- unless skip_rule %}
+{{ rule }}
+    {%- endunless -%}
+  {%- endfor -%}
+
+  {%- if group.sitemap != blank %}
+{{ group.sitemap }}
+  {%- endif %}
+
+{% endfor %}
