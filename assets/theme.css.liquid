@@ -4381,6 +4381,7 @@ body .mdc-ripple-surface:hover:before {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  font-size: var(--font-size-button-medium);
   text-decoration: none;
 }
 .visit-card__button svg {
@@ -22121,3 +22122,29 @@ body:not(.user-is-tabbing) .rte .tabs .grouped-content-trigger {
   .testimonials {
     grid-template-columns: repeat(1, 1fr) !important;
   }
+}
+/* ^ closing brace was missing upstream, which nested anything appended below
+   into this mobile-only block. */
+
+/* Desktop size overrides, independent of the base text size (mobile uses a fixed 15px base):
+   - navigation pinned to its 18px-base values
+   - buttons pinned to their 16px-base values, one step smaller than the 17px body text implies */
+@media screen and (min-width: 720px) {
+  :root {
+    --font-size-menu: 1.125rem;
+    --font-size-menu-large: 1.1953125rem;
+    --font-size-menu-body-small: 1.0546875rem;
+    --font-size-menu-body-medium: 1.265625rem;
+    --font-size-button-small: 0.875rem;
+    --font-size-button-medium: 1rem;
+    --font-size-button-large: 1.125rem;
+    --font-size-button-x-large: 1.3125rem;
+  }
+}
+/* Image-with-text (homepage hero) buttons are sized like a small heading on wide
+   screens; use the large-button size so all buttons share one scale. */
+@media screen and (min-width: 1080px) {
+  .pxs-image-with-text-button {
+    font-size: var(--font-size-button-large);
+  }
+}
