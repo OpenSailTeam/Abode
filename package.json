@@ -9,7 +9,8 @@
     "theme:check": "shopify theme check",
     "theme:dev": "shopify theme dev",
     "theme:pull": "shopify theme pull",
-    "theme:push": "shopify theme push"
+    "theme:push": "shopify theme push",
+    "seo:check": "bash scripts/seo-check.sh"
   },
   "keywords": [],
   "author": "",
