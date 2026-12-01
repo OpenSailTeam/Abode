@@ -208,6 +208,18 @@
       location_label: section.settings.location_label
     %}
 
+    {% if section.settings.location_link != blank %}
+      <a
+        class="site-header-location-mobile"
+        href="{{ section.settings.location_link }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="{{ section.settings.location_label | default: 'Visit Our Store' | escape }} (opens in a new tab)"
+      >
+        {% render 'icon-library', id: 'icon-pin' %}
+      </a>
+    {% endif %}
+
     <div class="site-header-cart">
       <a class="site-header-cart--button" href="{{ routes.cart_url }}">
         <span

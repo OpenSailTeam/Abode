@@ -4393,11 +4393,63 @@ body .mdc-ripple-surface:hover:before {
   }
 }
 
+/* Announcement bar: visible call-to-action link */
+.announcement-bar .announcement-bar__cta {
+  margin-left: 0.35rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* Mobile header: icon-only "Visit Our Store" pin next to the cart */
+.site-header-location-mobile {
+  display: none;
+}
+@media screen and (max-width: 1023px) {
+  .site-header-location-mobile {
+    position: absolute;
+    top: 10px;
+    right: 50px;
+    z-index: 125;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 46px;
+    color: {{ settings.color_header_text }};
+  }
+  .site-header-location-mobile svg {
+    width: auto;
+    height: 1.35rem;
+  }
+}
+@media screen and (max-width: 1023px) and (min-width: 680px) {
+  .site-header-location-mobile {
+    position: relative;
+    top: 0;
+    right: 0;
+    flex: 0 0 auto;
+  }
+}
+
+/* Anchor target: keep the visit card clear of the sticky header */
+#visit-us {
+  scroll-margin-top: 140px;
+}
+
 /* Product page: "Sale price valid online and in-store" */
 .product-offer-note {
   margin: 0.25rem 0 0;
   font-size: var(--font-size-body-small);
   font-weight: {{ fonts_type_body_weight_bolder }};
+}
+.product-offer-note a {
+  margin-left: 0.25rem;
+  color: inherit;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Store location button (header + mobile nav) */

@@ -233,11 +233,12 @@
         "settings": {
           "show_announcement": true,
           "homepage_announcement": false,
-          "announcement_text": "Online offers are valid in-store too. Visit our Saskatoon showroom at 819 2nd Ave N.",
+          "announcement_text": "Online offers are valid in-store too.",
           "announcement_text_mobile": "Online offers are valid in-store too.",
-          "announcement_link": "",
+          "announcement_link": "/pages/about-us#visit-us",
+          "announcement_link_text": "Visit our showroom",
           "announcement_color": "#ffffff",
-          "announcement_background": "#8cb639"
+          "announcement_background": "#5c7a1f"
         }
       },
       "static-product-recommendations": {

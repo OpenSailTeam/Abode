@@ -39,24 +39,37 @@
         color: {{ section.settings.announcement_color }};
         background: {{ section.settings.announcement_background }};
       ">
-      {% if section.settings.announcement_link != blank %}
+      {%- liquid
+        assign announcement_cta = ''
+        if section.settings.announcement_link != blank and section.settings.announcement_link_text != blank
+          assign cta_text = section.settings.announcement_link_text | escape
+          assign cta_href = section.settings.announcement_link | escape
+          capture announcement_cta
+            echo ' <a class="announcement-bar__cta" href="' | append: cta_href | append: '">' | append: cta_text | append: '<span aria-hidden="true"> &rarr;</span></a>'
+          endcapture
+        endif
+      -%}
+
+      {% comment %} Without link text, the whole bar is the link (labelled with the bar's text). {% endcomment %}
+      {% if section.settings.announcement_link != blank and announcement_cta == blank %}
         <a
-          class="announcement-bar-link"
+          class="announcement-bar--link"
           href="{{ section.settings.announcement_link }}"
+          aria-label="{{ section.settings.announcement_text | strip_html | escape }}"
           ></a>
       {% endif %}
 
       {% if section.settings.announcement_text != blank %}
         <div class="announcement-bar-text">
-          {{ section.settings.announcement_text }}
+          {{ section.settings.announcement_text }}{{ announcement_cta }}
         </div>
       {% endif %}
 
       <div class="announcement-bar-text-mobile">
         {% if section.settings.announcement_text_mobile != blank %}
-          {{ section.settings.announcement_text_mobile }}
+          {{ section.settings.announcement_text_mobile }}{{ announcement_cta }}
         {% else %}
-          {{ section.settings.announcement_text }}
+          {{ section.settings.announcement_text }}{{ announcement_cta }}
         {% endif %}
       </div>
     </div>
@@ -98,6 +111,12 @@
       "id": "announcement_link",
       "type": "url",
       "label": "Link"
+    },
+    {
+      "id": "announcement_link_text",
+      "type": "text",
+      "label": "Link text",
+      "info": "Shown as a visible link after the announcement (e.g. \"Visit our showroom\"). Leave empty to make the whole bar the link."
     },
     {
       "id": "announcement_color",
