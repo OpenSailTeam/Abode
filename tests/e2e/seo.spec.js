@@ -42,3 +42,29 @@ test('clean collection page is indexable', async ({ page }) => {
   await visit(page, '/collections/dining-room');
   expect(await robots(page)).toBeNull();
 });
+
+test('store schema: FurnitureStore with the properties the SEO plan requires', async ({ page }) => {
+  await visit(page, '/');
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+  const stores = blocks.filter((b) => b['@type'] === 'FurnitureStore');
+  expect(stores).toHaveLength(1);
+  const [s] = stores;
+  for (const key of ['areaServed', 'email', 'logo', 'description', 'sameAs', 'hasOfferCatalog', 'address', 'telephone']) {
+    expect(s[key], key).toBeTruthy();
+  }
+  expect(s.address.postalCode).toBe('S7K 2E2');
+  expect(s.hasOfferCatalog.itemListElement.length).toBeGreaterThan(0);
+  expect(blocks.filter((b) => b['@type'] === 'LocalBusiness')).toHaveLength(0); // replaced, not duplicated
+});
+
+test('collection page: CollectionPage schema lists the products on the page', async ({ page }) => {
+  await visit(page, '/collections/dining-room');
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+  const [cp] = blocks.filter((b) => b['@type'] === 'CollectionPage');
+  expect(cp).toBeTruthy();
+  expect(cp.url).toBe('https://abodefurnishings.ca/collections/dining-room');
+  const items = cp.mainEntity.itemListElement;
+  expect(cp.mainEntity['@type']).toBe('ItemList');
+  expect(items.length).toBe(await page.locator('.productgrid--items .productitem').count());
+  expect(items[0]).toMatchObject({ '@type': 'ListItem', position: 1 });
+});

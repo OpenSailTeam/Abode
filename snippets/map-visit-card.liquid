@@ -1,0 +1,164 @@
+{% comment %}
+  "Visit us" card for the map section (enabled with the section's "Visit card" setting).
+
+  @param section          the pxs-map section
+  @param directions_url   Google Maps directions URL
+  @param listing_url      Google Business Profile / Maps listing URL
+
+  Open/closed status is computed in the browser (pages are cached, so Liquid can't
+  know the current time), in the store's timezone (Saskatoon: America/Regina, no DST).
+{% endcomment %}
+{%- assign s = section.settings -%}
+{%- assign address_lines = s.address_lines | newline_to_br | split: '<br />' -%}
+{%- assign hours_lines = s.hours_lines | newline_to_br | split: '<br />' -%}
+{%- assign phone_digits = s.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.' -%}
+
+<div
+  class="visit-card"
+  data-visit-card
+  data-open="{{ s.hours_open | escape }}"
+  data-close="{{ s.hours_close | escape }}"
+  data-closed-days="{{ s.closed_days | escape }}"
+  data-timezone="{{ s.timezone | default: 'America/Regina' | escape }}"
+>
+  {%- if s.visit_eyebrow != blank -%}
+    <p class="visit-card__eyebrow">
+      {% render 'icon-library', id: 'icon-store' %}
+      <span>{{ s.visit_eyebrow | escape }}</span>
+    </p>
+  {%- endif -%}
+
+  {%- if s.title != blank -%}
+    <h2 class="visit-card__heading">{{ s.title | escape }}</h2>
+  {%- endif -%}
+
+  {%- if s.visit_intro != blank -%}
+    <p class="visit-card__intro">{{ s.visit_intro | escape }}</p>
+  {%- endif -%}
+
+  <dl class="visit-card__details">
+    {%- if s.address_lines != blank -%}
+      <div class="visit-card__row">
+        <dt class="visit-card__icon">
+          {% render 'icon-library', id: 'icon-pin' %}
+          <span class="visually-hidden">Address</span>
+        </dt>
+        <dd class="visit-card__value">
+          <address>
+            {%- for line in address_lines -%}
+              {%- assign line = line | strip -%}
+              {%- if line != blank -%}<span class="visit-card__line">{{ line | escape }}</span>{%- endif -%}
+            {%- endfor -%}
+          </address>
+        </dd>
+      </div>
+    {%- endif -%}
+
+    {%- if s.hours_lines != blank -%}
+      <div class="visit-card__row">
+        <dt class="visit-card__icon">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 7v5l3.25 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="visually-hidden">Hours</span>
+        </dt>
+        <dd class="visit-card__value">
+          <p class="visit-card__status" data-visit-status hidden></p>
+          <table class="visit-card__hours">
+            {%- for line in hours_lines -%}
+              {%- assign parts = line | split: '|' -%}
+              {%- assign day = parts[0] | strip -%}
+              {%- if day != blank -%}
+                <tr>
+                  <th scope="row">{{ day | escape }}</th>
+                  <td>{{ parts[1] | strip | escape }}</td>
+                </tr>
+              {%- endif -%}
+            {%- endfor -%}
+          </table>
+        </dd>
+      </div>
+    {%- endif -%}
+
+    {%- if s.phone != blank -%}
+      <div class="visit-card__row">
+        <dt class="visit-card__icon">
+          {% render 'icon-library', id: 'icon-cell-phone' %}
+          <span class="visually-hidden">Phone</span>
+        </dt>
+        <dd class="visit-card__value">
+          <a class="visit-card__phone" href="tel:+1{{ phone_digits }}">{{ s.phone | escape }}</a>
+        </dd>
+      </div>
+    {%- endif -%}
+  </dl>
+
+  {%- if s.show_map_buttons -%}
+    <div class="visit-card__actions">
+      <a class="button-primary visit-card__button" href="{{ directions_url }}" target="_blank" rel="noopener">
+        <span>{{ s.directions_text | default: 'Get directions' | escape }}</span>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 10h11m0 0-4.5-4.5M15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+      <a class="button-secondary visit-card__button" href="{{ listing_url }}" target="_blank" rel="noopener">
+        <span>{{ s.listing_text | default: 'View on Google Maps' | escape }}</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+  {%- endif -%}
+</div>
+
+<script>
+  (function () {
+    var card = document.currentScript && document.currentScript.previousElementSibling;
+    if (!card || !card.hasAttribute('data-visit-card')) return;
+    var statusEl = card.querySelector('[data-visit-status]');
+    var open = (card.dataset.open || '').match(/^(\d{1,2}):(\d{2})$/);
+    var close = (card.dataset.close || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!statusEl || !open || !close) return;
+
+    var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var closed = (card.dataset.closedDays || '').split(',').map(function (d) { return d.trim().toLowerCase(); });
+    var isOpenDay = function (i) { return closed.indexOf(DAYS[i].toLowerCase()) === -1; };
+    var openMin = +open[1] * 60 + +open[2];
+    var closeMin = +close[1] * 60 + +close[2];
+    var fmt = function (m) {
+      var h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1;
+      return h12 + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM');
+    };
+
+    var parts;
+    try {
+      parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: card.dataset.timezone, weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+      }).formatToParts(new Date());
+    } catch (e) { return; }
+    var get = function (t) { return (parts.find(function (p) { return p.type === t; }) || {}).value; };
+    var day = DAYS.indexOf(get('weekday'));
+    var now = +get('hour') * 60 + +get('minute');
+    if (day < 0) return;
+
+    var text, isOpen = false;
+    if (isOpenDay(day) && now >= openMin && now < closeMin) {
+      isOpen = true;
+      text = 'Open now · Closes ' + fmt(closeMin);
+    } else if (isOpenDay(day) && now < openMin) {
+      text = 'Closed · Opens ' + fmt(openMin);
+    } else {
+      for (var i = 1; i <= 7; i++) {
+        var d = (day + i) % 7;
+        if (isOpenDay(d)) {
+          text = 'Closed · Opens ' + (i === 1 ? 'tomorrow' : DAYS[d].slice(0, 3)) + ' ' + fmt(openMin);
+          break;
+        }
+      }
+    }
+    if (!text) return;
+    statusEl.textContent = text;
+    statusEl.classList.add(isOpen ? 'visit-card__status--open' : 'visit-card__status--closed');
+    statusEl.hidden = false;
+  })();
+</script>

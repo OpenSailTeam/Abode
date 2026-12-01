@@ -1,4 +1,19 @@
+{% comment %}
+  @param location_link {String} URL of the store's Google Business Profile (header setting)
+  @param location_label {String} Visible label, e.g. "Visit Our Store"
+{% endcomment %}
 <ul class="site-header-actions" data-header-actions>
+  {% if location_link != blank %}
+    <li class="site-header-actions__location">
+      <a href="{{ location_link }}" class="site-header__location-link" target="_blank" rel="noopener">
+        <span class="site-header__location-icon" aria-hidden="true">
+          {% render 'icon-library', id: 'icon-pin' %}
+        </span>
+        <span class="site-header__location-label">{{ location_label | default: 'Visit Our Store' | escape }}</span>
+        <span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+    </li>
+  {% endif %}
   {% if shop.customer_accounts_enabled %}
     {% unless customer %}
       <li class="site-header-actions__account-link">
