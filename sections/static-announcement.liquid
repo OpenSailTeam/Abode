@@ -44,8 +44,16 @@
         if section.settings.announcement_link != blank and section.settings.announcement_link_text != blank
           assign cta_text = section.settings.announcement_link_text | escape
           assign cta_href = section.settings.announcement_link | escape
+          assign cta_target = ''
+          if cta_href contains '://'
+            assign cta_target = ' target="_blank" rel="noopener"'
+          endif
           capture announcement_cta
-            echo ' <a class="announcement-bar__cta" href="' | append: cta_href | append: '">' | append: cta_text | append: '<span aria-hidden="true"> &rarr;</span></a>'
+            echo ' <a class="announcement-bar__cta" href="' | append: cta_href | append: '"' | append: cta_target | append: '>' | append: cta_text | append: '<span aria-hidden="true"> &rarr;</span>'
+            if cta_target != blank
+              echo '<span class="visually-hidden"> (opens in a new tab)</span>'
+            endif
+            echo '</a>'
           endcapture
         endif
       -%}

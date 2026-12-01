@@ -12,15 +12,14 @@ test('header has a "Visit Our Store" location button that opens the Google Busin
   await expect(page.locator('.site-header_account-link-text')).toHaveCount(0);
 });
 
-test('announcement bar: in-store offers message with a visible link to the showroom section', async ({ page }) => {
+test('announcement bar: in-store offers message with a visible link to the store on Google Maps', async ({ page }) => {
   await visit(page, '/');
   const bar = page.locator('.announcement-bar .announcement-bar-text');
   await expect(bar).toContainText('Online offers are valid in-store too');
   const cta = bar.locator('.announcement-bar__cta');
   await expect(cta).toBeVisible();
-  await expect(cta).toHaveAttribute('href', '/pages/about-us#visit-us');
-  await Promise.all([page.waitForURL(/\/pages\/about-us#visit-us$/), cta.click()]);
-  await expect(page.locator('#visit-us .visit-card')).toBeInViewport();
+  await expect(cta).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
+  await expect(cta).toHaveAttribute('target', '_blank');
 });
 
 test('sale product shows "valid online and in-store" under the price; full-price product does not', async ({ page }) => {
@@ -34,7 +33,8 @@ test('sale product shows "valid online and in-store" under the price; full-price
     const note = page.locator('.product-offer-note');
     if (onSale) {
       await expect(note).toContainText('Sale price valid online and in-store.');
-      await expect(note.locator('a')).toHaveAttribute('href', '/pages/about-us#visit-us');
+      await expect(note.locator('a')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
+      await expect(note.locator('a')).toHaveAttribute('target', '_blank');
       checkedSale = true;
       break;
     }
