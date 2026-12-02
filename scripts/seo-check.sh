@@ -114,7 +114,7 @@ fi
 
 expect noindex "$PRODUCT?_pos=1&_fid=abc&_ss=c"        "tracking params (_pos/_fid/_ss)"
 expect noindex "$PRODUCT?pr_prod_strat=e5&pr_rec_id=1" "recommendation params (pr_rec_*)"
-expect noindex "$COLLECTION?page=2"                    "pagination"
+expect index   "$COLLECTION?page=2"                    "pagination (indexable, self-canonical)"
 expect noindex "$COLLECTION?sort_by=price-ascending"   "sort"
 expect noindex "/collections/all?filter.p.product_type=Bookcases" "filter"
 expect index   "$PRODUCT"                              "clean product URL"

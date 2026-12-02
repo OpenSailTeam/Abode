@@ -65,7 +65,7 @@ should 301 to its "to"). Old doubled `/collections//collections/…` URLs are re
 `content_for_header`, because Liquid can't read the query string. `snippets/seo-robots.liquid`
 uses it to add `noindex, follow` to URLs with tracking parameters (`_pos`, `_fid`, `_ss`,
 `pr_rec_*`, …). Shopify doesn't document or guarantee that field. If it changes, nothing
-errors: tracking-parameter URLs quietly lose `noindex`. Filters, sort, pagination and `view`
+errors: tracking-parameter URLs quietly lose `noindex`. Filters, sort and `view`
 are also detected through Liquid objects, and canonical tags still apply, so the damage
 is limited — but it should be caught.
 
@@ -76,7 +76,7 @@ notable Shopify platform changes, or whenever the date below is more than ~1 mon
 (local dev). Every line should say `ok`. After a passing run, update the date below
 in the same change as your other work.
 
-- Last verified: 2026-12-01 (local theme dev against the live store)
+- Last verified: 2026-12-02 (local theme dev against the live store)
 
 If it fails: look at the raw `content_for_header` output on a product page for the new
 location or format of the page URL and update the extraction in `layout/theme.liquid`. If
