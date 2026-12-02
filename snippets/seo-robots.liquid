@@ -10,9 +10,12 @@
     - tag-filtered collections (/collections/x/tag)
     - storefront filters (?filter.*)
     - sort order (?sort_by=)
-    - pagination (?page=)
     - alternate collection views (?view=view-24/36/48)
     - tracking params (_pos, _fid, _ss, _sid, pr_rec_*, pr_prod_strat, pr_ref_pid, pr_seq)
+
+  Plain pagination (?page=N) stays indexable with its own canonical (Google's
+  guidance): products that only appear on later pages are linked from nowhere
+  else, and links on long-term noindex pages stop being followed.
 
   Accepts:
     page_url {String} - request URL taken from the "pageurl" field of
@@ -35,14 +38,6 @@
 
   # Tag-filtered collection pages
   if template contains 'collection' and current_tags
-    assign seo_noindex = true
-  endif
-
-  # Pagination
-  if current_page > 1
-    assign seo_noindex = true
-  endif
-  if seo_query contains '&page='
     assign seo_noindex = true
   endif
 

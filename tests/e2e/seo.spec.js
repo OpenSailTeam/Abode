@@ -10,7 +10,6 @@ const robots = async (page) => {
 const NOINDEX = [
   ['tracking params', '/products/delta-mirror?_pos=1&_fid=abc&_ss=c'],
   ['recommendation params', '/products/delta-mirror?pr_prod_strat=e5&pr_rec_id=1'],
-  ['pagination', '/collections/dining-room?page=2'],
   ['sort', '/collections/dining-room?sort_by=price-ascending'],
   ['filter', '/collections/all?filter.p.product_type=Bookcases'],
 ];
@@ -41,6 +40,13 @@ test('clean product page is indexable with a canonical and one valid Product sch
 test('clean collection page is indexable', async ({ page }) => {
   await visit(page, '/collections/dining-room');
   expect(await robots(page)).toBeNull();
+});
+
+// Products that only appear on later pages need followed links from an indexable page.
+test('paginated collection page is indexable with its own canonical', async ({ page }) => {
+  await visit(page, '/collections/dining-room?page=2');
+  expect(await robots(page)).toBeNull();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/collections\/dining-room\?page=2$/);
 });
 
 test('store schema: FurnitureStore with the properties the SEO plan requires', async ({ page }) => {
