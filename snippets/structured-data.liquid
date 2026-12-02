@@ -390,8 +390,8 @@
 {% comment %}
   Collection (category) pages: CollectionPage with an ItemList of its products.
   Lists the products shown on the page (collection.products follows the section's
-  pagination); `limit: 48` is only a cap. Paginated/filtered variants are noindexed
-  by seo-robots, so the indexed page lists its first page of products.
+  pagination); `limit: 48` is only a cap. Each paginated page lists its own products;
+  filtered and sorted variants are noindexed by seo-robots.
 {% endcomment %}
 
 {% if template.name == 'collection' and collection.handle != blank %}
